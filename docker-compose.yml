@@ -1,0 +1,21 @@
+services:
+  ranking-db:
+    image: postgres:16-alpine
+    container_name: ranking-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ranking
+      POSTGRES_PASSWORD: ranking123
+      POSTGRES_DB: ranking_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - ranking_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ranking -d ranking_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ranking_pgdata:

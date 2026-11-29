@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model UserScore {
+  userId      String   @id @map("user_id")
+  userName    String   @map("user_name")
+  totalPoints Int      @default(0) @map("total_points")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  events PointEvent[]
+
+  @@index([totalPoints(sort: Desc), updatedAt(sort: Asc)])
+  @@map("user_scores")
+}
+
+model PointEvent {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  referenceId String   @map("reference_id")
+  points      Int
+  reason      String   @default("LESSON_COMPLETED")
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user UserScore @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  // RN07: Garante idempotência — uma mesma referência (ex.: aula) pontua apenas uma vez por usuário
+  @@unique([userId, referenceId], name: "uq_user_reference")
+  @@map("point_events")
+}
